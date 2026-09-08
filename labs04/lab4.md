@@ -286,9 +286,7 @@ Because we've exposed the back- and front-end services as `clusterIP`s, we can't
 10. Run the following command to install an Nginx Ingress Controller. A whole bunch of resources will be created. Helm is a package manager for Kubernetes, which we haven't covered yet, but we will, in the very next module.
 
 ```bash
-helm install ingress-nginx ingress-nginx \
-  --repo https://kubernetes.github.io/ingress-nginx \
-  --namespace ingress-nginx --create-namespace
+helm install ingress-nginx ingress-nginx --repo https://kubernetes.github.io/ingress-nginx --namespace ingress-nginx --create-namespace
 ```
 
 11. Check that the ingress service is running. Get a list of all services in all namespaces.
