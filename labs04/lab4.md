@@ -365,7 +365,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: prod.172.17.1.10.sslip.io #change this from dev and ensure IP address matches your controllers external address
+  - host: prod.{your controller public ip}.10.sslip.io #ensure IP address matches your controllers external address
     http:
       paths:
       - path: /
