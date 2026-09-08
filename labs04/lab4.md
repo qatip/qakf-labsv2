@@ -15,23 +15,7 @@ kubectl create ns production
 </p>
 </details>
 <br/>
-4. Ceate a file named `index.html` in your home directory. Its contents should be similar to the following, but feel free to customise the "welcome" message to suit yourself:
-
-```html
-<html><body><h1>Welcome to my home page!</h1></body></html>'
-```
-
-<details><summary>show command</summary>
-<p>
-
-```bash
-echo '<html><body><h1>Welcome to my home page!</h1></body></html>' > ~/index.html
-```
-
-</p>
-</details>
-<br/>
-5. Create a 'settings' ConfigMap in each namespace.
+4. Create a 'settings' ConfigMap in each namespace.
 
 <details><summary>show command</summary>
 <p>
@@ -45,7 +29,7 @@ kubectl create configmap settings --from-literal=colour=green --namespace produc
 </details>
 <br/>
 
-6. Create a `secret` called `secrets` from a literal value with a key of `password` in the dev and prod namespaces, with different values for each password.
+5. Create a `secret` called `secrets` from a literal value with a key of `password` in the dev and prod namespaces, with different values for each password.
 
 <details><summary>show command</summary>
 <p>
@@ -58,7 +42,7 @@ kubectl create secret generic secrets --from-literal password=ReallySecret --nam
 </p>
 </details>
 <br/>
-7. Create lab4frontend.yaml file referencing the configmap and secret volumes ready for later deployment
+6. Create lab4frontend.yaml file referencing the configmap and secret volumes ready for later deployment
 
 <details><summary>show YAML</summary>
 <p>
@@ -334,7 +318,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: dev.172.17.1.10.nip.io # make sure this IP address matches your node's External IP address
+  - host: dev.{controller-pubic-ip}.sslip.io # <Update this line>
     http:
       paths:
       - path: /
