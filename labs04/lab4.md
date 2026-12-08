@@ -388,6 +388,6 @@ spec:
 </details>
 <br/>
 
-17. Apply and test the prodingress.yaml file, similar to steps 15 and 16 above (just replace "prod" with "dev" in those commands).
+17. Apply and test the prodingress.yaml file, similar to steps 14 and 15 above (just replace "prod" with "dev" in those commands).
 
 18. That's it, you're done! Let your instructor know that you've finished the lab.
