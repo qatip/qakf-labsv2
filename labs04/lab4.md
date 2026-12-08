@@ -1,8 +1,10 @@
 # Lab 4 - Networking
-## 4.0 Day 2 Code sync
-1. If running this lab on Day 2 of the course, artifacts expected from Day1 will not be present.
-2. This section will bring your current K8S (Kubernetes) configuration to 'continue from end of day 1'
-3. Create two new namespaces: `development` and `production`. 
+## Code sync
+This section ensures your current K8S (Kubernetes) configuration is correct before starting this lab.
+
+Some command may produce errors if existing configurations exist. This is expected.
+
+1. Create two new namespaces: `development` and `production`. 
 
 <details><summary>show command</summary>
 <p>
@@ -15,7 +17,8 @@ kubectl create ns production
 </p>
 </details>
 <br/>
-4. Create a 'settings' ConfigMap in each namespace.
+
+2. Create a 'settings' ConfigMap in each namespace.
 
 <details><summary>show command</summary>
 <p>
@@ -29,7 +32,7 @@ kubectl create configmap settings --from-literal=colour=green --namespace produc
 </details>
 <br/>
 
-5. Create a `secret` called `secrets` from a literal value with a key of `password` in the dev and prod namespaces, with different values for each password.
+3. Create a `secret` called `secrets` from a literal value with a key of `password` in the dev and prod namespaces, with different values for each password.
 
 <details><summary>show command</summary>
 <p>
@@ -42,7 +45,11 @@ kubectl create secret generic secrets --from-literal password=ReallySecret --nam
 </p>
 </details>
 <br/>
-6. Create lab4frontend.yaml file referencing the configmap and secret volumes ready for later deployment
+
+
+## New Resources:
+
+4. Create lab4frontend.yaml file referencing the configmap and secret volumes ready for later deployment (Do not 'apply' yet)
 
 <details><summary>show YAML</summary>
 <p>
