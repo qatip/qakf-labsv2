@@ -16,7 +16,7 @@ kubectl run kvstore --image=abhirockzz/kvstore --dry-run=client -o yaml > lab3kv
 </details>
 <br/>
 
-2. Apply the YAMLfest and then find the new pod's IP address.
+2. Apply the YAML manifest and then find the new pod's IP address.
 
 <details><summary>show command</summary>
 <p>
@@ -44,7 +44,7 @@ test  1/1    Running  0          22m     192.168.230.21   k8s-worker-1
 3. Try to put some data into the store. It will fail.
 
 ```bash
- curl 192.168.230.21:8080/save -d 'name=Nefertiti'
+ curl {your pod IP address}:8080/save -d 'name=Nefertiti'
 ```
 
 Example output:
@@ -68,7 +68,11 @@ kubectl delete pod kvstore
 </details>
 <br/>
 
-5. Modify the pod specification in the YAMLfest so that it adds a `volume` named `data-volume` of the `emptyDir` type and adds a `volumeMount` to the container definition that mounts `data-volume` at `/data`
+5. Clear the content of lab3kv.yaml and replace with that shown below, This modifies the pod specification so that it adds a `volume` named `data-volume` of the type `emptyDir` and adds a `volumeMount` to the container definition that mounts `data-volume` at `/data`
+
+```bash
+truncate -s 0 lab3kv.yaml
+```
 
 lab3kv.yaml:
 
@@ -83,7 +87,7 @@ spec:
   containers:
   - image: abhirockzz/kvstore
     name: kvstore
-# ------ Add these lines ------
+# ------ new lines ------
     volumeMounts:
     - mountPath: /data
       name: data-volume
@@ -93,7 +97,7 @@ spec:
 # -----------------------------
 ```
 
-6. Apply the YAMLfest again and find out the new pod's IP address.
+6. Apply the YAML manifest again and find out the new pod's IP address. (repeat if status shows as ' ContainerCreating')
 
 <details><summary>show command</summary>
 <p>
@@ -121,7 +125,7 @@ test  1/1    Running  0          22m     192.168.230.22   k8s-worker-1
 7. Retry adding data to the store. Make sure you're curling your pod's IP address.
 
 ```bash
- curl 192.168.230.22:8080/save -d 'name=Nefertiti'
+ curl {your pod IP address}:8080/save -d 'name=Nefertiti'
 ```
 
 Example output:
@@ -135,7 +139,7 @@ Saved value Nefertiti to /data/name
 8. Feel free to add more key/value pairs and then try reading the data.
 
 ```bash
- curl 192.168.230.22:8080/read/name
+ curl {your pod IP address}:8080/read/name
 ```
 
 Example output:
@@ -159,7 +163,7 @@ Nefertiti
 
 ### Task 2 - create a ConfigMap from your index.html file
 
-11. Create a deployment YAMLfest named `lab3web`, using the `httpd` image with 3 replicas, in a file named `lab3web.yaml`
+11. Create a deployment YAML manifest named `lab3web`, using the `httpd` image with 3 replicas, in a file named `lab3web.yaml`
 
 <details><summary>show command</summary>
 <p>
@@ -172,7 +176,7 @@ kubectl create deployment lab3web --image=httpd --replicas=3 --dry-run=client -o
 </details>
 <br/>
 
-12. `Apply` the YAMLfest and `expose` it as a service on port 80.
+12. `Apply` the YAML manifest and `expose` it as a service on port 80.
 
 <details><summary>show command</summary>
 <p>
@@ -192,7 +196,10 @@ kubectl apply -f lab3web.yaml && kubectl expose deployment lab3web --port=80
 
 ```bash
 kubectl get service lab3web
-curl ip-from-previous-command
+```
+
+```bash
+curl {your service cluser IP address}
 ```
 
 </p>
@@ -237,7 +244,12 @@ echo '<html><body><h1>Welcome to my home page!</h1></body></html>' > ~/index.htm
 
 15. Delete the deployment (but not the service).
 
-16. Create a ConfigMap from the `index.html` file.
+```bash
+kubectl delete deployment lab3web
+```
+
+
+17. Create a ConfigMap from the `index.html` file.
 
 <details><summary>show command</summary>
 <p>
