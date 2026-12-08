@@ -249,7 +249,7 @@ kubectl delete deployment lab3web
 ```
 
 
-17. Create a ConfigMap from the `index.html` file.
+16. Create a ConfigMap from the `index.html` file.
 
 <details><summary>show command</summary>
 <p>
@@ -262,7 +262,11 @@ kubectl create configmap homepage --from-file ~/index.html
 </details>
 <br/>
 
-17. Edit (a copy of) the lab3web.yaml file to add a `configMap` volume, using the newly-created `homepage` configmap. Add a `volumeMount` to the container with a `mountPath` of `/usr/local/apache2/htdocs`. [NOTE: We could add additional files to the configmap and they'd be mounted in the same directory]
+17. Clear the content of lab3web.yaml and replace with that shown below. This adds a `configMap` volume, using the newly-created `homepage` configmap. We add a `volumeMount` to the container with a `mountPath` of `/usr/local/apache2/htdocs`. [NOTE: We could add additional files to the configmap and they'd be mounted in the same directory]
+
+```bash
+truncate -s 0 lab3web.yaml
+```
 
 <details><summary>show YAML</summary>
 <p>
@@ -287,7 +291,7 @@ spec:
       containers:
       - image: httpd
         name: httpd
-# ------ Add these lines ------
+# ------ new lines ------
         volumeMounts:
         - name: homepage
           mountPath: /usr/local/apache2/htdocs
@@ -302,14 +306,13 @@ spec:
 </details>
 <br/>
 
-18. Delete and then recreate the `lab3web` deployment.
+18. Recreate the `lab3web` deployment.
 
 <details><summary>show command</summary>
 <p>
 
 ```bash
-kubectl delete deployment lab3web
-kubectl create -f lab3webconfigmap.yaml # whatever your edited file is called
+kubectl create -f lab3web.yaml # whatever your edited file is called
 ```
 
 </p>
@@ -322,7 +325,11 @@ kubectl create -f lab3webconfigmap.yaml # whatever your edited file is called
 <p>
 
 ```bash
- curl 10.101.251.165
+kubectl get service lab3web
+```
+
+```bash
+ curl {your service Cluster IP address}
 ```
 
 </p>
@@ -338,6 +345,8 @@ Example output:
 <br/>
 
 ### Task 3 - modify the simple frontend deployment to use configmaps in environment variables
+
+Having demonstrated configmaps and secrets against a single demonstration pod, we will now return our focus to the frontend portion of our frontend/backend application.
 
 The simple frontend application also has a placeholder for a `COLOUR` environment variable. We're going to add different values for that in our different namespaces. 
 
@@ -355,7 +364,10 @@ kubectl create configmap settings --from-literal=colour=green --namespace produc
 </details>
 <br/>
 
-21. Edit (a copy of) the lab2frontend.yaml file to add another `env` setting named `COLOUR` that gets its value from a `configMapKeyRef` with a `name` of `settings` and a `key` of `colour`. Maybe also find and replace all the `lab2frontend`s with `lab3frontend`s.
+21. Create `lab3frontend.yaml` using nano and populate with the below content. This is a modification to the lab2 frontend configuration with another `env` setting named `COLOUR` that gets its value from a `configMapKeyRef` with a `name` of `settings` and a `key` of `colour`
+
+Note: If you have issues using ctrl+x to get to the nano command line, try ctrl+shift+x
+
 
 <details><summary>show YAML</summary>
 <p>
@@ -381,7 +393,7 @@ spec:
       - image: public.ecr.aws/qa-wfl/qa-wfl/qakf/sfe:v1
         name: sfe
         env:
-# ------ Add these lines ------        
+# ------ new lines ------        
         - name: COLOUR
           valueFrom:
             configMapKeyRef:
@@ -466,7 +478,11 @@ kubectl create secret generic secrets --from-literal password=ReallySecret --nam
 </details>
 <br/>
 
-27. Edit (a copy of) the lab3frontend.yaml file to add a `volume` to the deployment with a `name` of `secret-volume` and a `type` of `secret`, referencing your newly-created `secret`. Add a `volumeMount` to the container that mounts your secret at `/data`
+27. Clear the content of lab3web.yaml and replace with that shown below. This adds a `volume` to the deployment with a `name` of `secret-volume` and a `type` of `secret`, referencing your newly-created `secret`. It also adds a `volumeMount` to the container that mounts your secret at `/data` Also added are envs NODE_NAME and POD_NAME.
+    
+```bash
+truncate -s 0 lab3frontend.yaml
+```
 
 <details><summary>show YAML</summary>
 <p>
@@ -501,6 +517,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
+# -------- new lines ---------
         - name: NODE_NAME
           valueFrom:
             fieldRef:
@@ -509,7 +526,6 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.name
-# ------ Add these lines ------
         volumeMounts:
         - name: secret-volume
           mountPath: /data
@@ -524,12 +540,14 @@ spec:
 </details>
 <br/>
 
-28. Obtain the nodeport of both services and then browse to them.
+28. Apply the YAML manifest and obtain the nodeport of both existing services and then browse to them.
 
 <details><summary>show command</summary>
 <p>
 
 ```bash
+kubectl apply -f lab3frontend.yaml --namespace development
+kubectl apply -f lab3frontend.yaml -n production
 kubectl get service --all-namespaces
 ```
 
